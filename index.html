@@ -601,12 +601,19 @@ async function gerarPDF() {
   doc.text(`Período de referência: ${d.mes} / ${d.ano}`, pageWidth/2, y+42, { align: 'center' });
 
   y = 55;
-  doc.setFontSize(12);
+  doc.setFontSize(11);
   doc.setTextColor(30, 77, 140);
-  doc.text(`Docente: ${d.nome}`, margin, y);
-  doc.text(`Linha de Pesquisa: ${d.linha || '-'}`, margin, y+7);
 
-  y += 16;
+  // Docente with wrapping
+  const docenteLines = doc.splitTextToSize(`Docente: ${d.nome}`, pageWidth - 2*margin);
+  doc.text(docenteLines, margin, y);
+  y += docenteLines.length * 5 + 2;
+
+  // Linha de Pesquisa with wrapping
+  const linhaLines = doc.splitTextToSize(`Linha de Pesquisa: ${d.linha || '-'}`, pageWidth - 2*margin);
+  doc.text(linhaLines, margin, y);
+  y += linhaLines.length * 5 + 6;
+
   doc.setDrawColor(30, 77, 140);
   doc.line(margin, y, pageWidth - margin, y);
   y += 8;
@@ -750,62 +757,23 @@ async function gerarPDF() {
   const filename = `Relatorio_PPGDR_${d.nome.replace(/\s+/g,'_')}_${d.mes}_${d.ano}.pdf`;
   doc.save(filename);
 
-  // Abrir e-mail pré-preenchido para a Coordenação (sem necessidade de cadastro)
+  // Abrir e-mail de forma mais confiável (evita bloqueio de popup)
   const emailCoordenacao = "mestradodr@faccat.br";
-  const assunto = encodeURIComponent(`Relatório Mensal PPGDR - ${d.nome} - ${d.mes}/${d.ano}`);
-  const corpo = encodeURIComponent(`
-Olá Coordenação do PPGDR,
+  const assunto = `Relatório Mensal PPGDR - ${d.nome} - ${d.mes}/${d.ano}`;
+  const corpoCurto = `Olá Coordenação do PPGDR,\n\nSegue em anexo o relatório mensal de atividades docentes.\n\nDocente: ${d.nome}\nPeríodo: ${d.mes} / ${d.ano}\nLinha de Pesquisa: ${d.linha || '-'}\n\nO PDF completo foi baixado automaticamente.\n\nAtenciosamente,\n${d.nome}`;
 
-Segue o relatório mensal de atividades docentes.
+  const mailto = `mailto:${emailCoordenacao}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpoCurto)}`;
 
-Docente: ${d.nome}
-Período: ${d.mes} / ${d.ano}
-Linha de Pesquisa: ${d.linha || '-'}
+  // Método mais confiável para abrir mailto
+  const link = document.createElement('a');
+  link.href = mailto;
+  link.target = '_blank';
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
 
-1. ATIVIDADES DE ENSINO
-${d.disciplinas.map(x => `- ${x.nome} (${x.ch || '-'}h): ${x.topicos || '-'}`).join('\n') || 'Nenhuma disciplina registrada.'}
-
-2. ORIENTAÇÃO E ACOMPANHAMENTO
-${d.orientandos.map(x => `- ${x.nome} | ${x.status || '-'}: ${x.obs || '-'}`).join('\n') || 'Nenhum orientando registrado.'}
-
-3. PRODUÇÃO INTELECTUAL E PESQUISA
-Reuniões de orientação:
-${d.reunioes.map(x => `- ${x.nome}: ${x.qtd || 0} reunião(ões) - ${x.tema || '-'}`).join('\n') || 'Nenhuma'}
-
-Artigos:
-${d.artigos.map(x => `- ${x.titulo || '-'} [${x.status || '-'}] ${x.periodico ? '('+x.periodico+')' : ''}`).join('\n') || 'Nenhum'}
-
-Pesquisa em andamento:
-${d.pesquisa || 'Não informado.'}
-
-Eventos:
-${d.eventos.map(x => `- ${x.nome || '-'} (${x.tipo || '-'})`).join('\n') || 'Nenhum'}
-
-4. ATIVIDADES ADMINISTRATIVAS E EXTENSÃO
-Bancas:
-${d.bancas.map(x => `- ${x.tipo || '-'} | ${x.discente || '-'} | ${x.curso || '-'}`).join('\n') || 'Nenhuma'}
-
-Comissões:
-${d.comissoes || 'Não informado.'}
-
-Extensão:
-${d.extensao || 'Não informado.'}
-
-5. PLANEJAMENTO E OBSERVAÇÕES
-Dificuldades encontradas:
-${d.dificuldades || 'Nenhuma registrada.'}
-
-Metas para o próximo mês:
-${d.metas}
-
----
-Relatório gerado pelo Sistema de Atividades Docentes do PPGDR-FACCAT
-  `.trim());
-
-  const mailto = `mailto:${emailCoordenacao}?subject=${assunto}&body=${corpo}`;
-  window.open(mailto, '_blank');
-
-  alert('PDF baixado com sucesso!\n\nO e-mail para a Coordenação foi aberto automaticamente. Basta revisar e clicar em Enviar.');
+  alert('PDF baixado com sucesso!\n\nO e-mail para a Coordenação foi aberto. Anexe o PDF baixado e clique em Enviar.');
 }
 
 // Initial call if needed
