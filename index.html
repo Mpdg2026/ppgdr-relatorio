@@ -191,7 +191,7 @@
     <div class="section">
       <h2>2. Orientação e Acompanhamento Discente</h2>
       <label>Orientandos de Mestrado e Status</label>
-      <p class="help">Indique a etapa: qualificação, coleta de dados, revisão bibliográfica, escrita, etc.</p>
+      <p class="help">Indique a etapa: qualificação, coleta de dados, revisão bibliográfica, escrita, etc. Você pode anexar fotos ou documentos comprobatórios (opcional).</p>
       <div id="orientandosList" class="dynamic-list"></div>
       <button type="button" class="btn btn-add" onclick="addOrientando()">+ Adicionar Orientando</button>
     </div>
@@ -206,7 +206,7 @@
       <button type="button" class="btn btn-add" onclick="addReuniao()">+ Adicionar Reunião/Orientando</button>
 
       <label>Artigos enviados, aceitos ou publicados</label>
-      <p class="help">Inclua preferencialmente produções aderentes às linhas de pesquisa. Coautoria com discentes/egressos é valorizada na avaliação da Área PLURD.</p>
+      <p class="help">Inclua preferencialmente produções aderentes às linhas de pesquisa. Coautoria com discentes/egressos é valorizada na avaliação da Área PLURD. Anexe comprovantes (artigos, aceites etc.) se desejar.</p>
       <div id="artigosList" class="dynamic-list"></div>
       <button type="button" class="btn btn-add" onclick="addArtigo()">+ Adicionar Artigo</button>
 
@@ -225,7 +225,7 @@
       <h2>4. Atividades Administrativas e Extensão</h2>
 
       <label>Bancas</label>
-      <p class="help">Participação em bancas de qualificação ou defesa final (curso e instituição).</p>
+      <p class="help">Participação em bancas de qualificação ou defesa final (curso e instituição). Anexe documentos ou fotos se relevante.</p>
       <div id="bancasList" class="dynamic-list"></div>
       <button type="button" class="btn btn-add" onclick="addBanca()">+ Adicionar Banca</button>
 
@@ -430,7 +430,10 @@ function addOrientando() {
       </div>
     </div>
     <label>Observações</label>
-    <textarea class="ori-obs" placeholder="Detalhes do andamento"></textarea>`;
+    <textarea class="ori-obs" placeholder="Detalhes do andamento"></textarea>
+    <label>Anexar foto ou documento (opcional)</label>
+    <input type="file" class="ori-file" accept="image/*,.pdf,.doc,.docx">
+    <div class="file-preview"></div>`;
   document.getElementById('orientandosList').appendChild(createItem(html));
 }
 
@@ -459,7 +462,10 @@ function addArtigo() {
         </select>
       </div>
       <div><label>Periódico / Evento (opcional)</label><input type="text" class="art-periodico"></div>
-    </div>`;
+    </div>
+    <label>Anexar comprovante (opcional)</label>
+    <input type="file" class="art-file" accept="image/*,.pdf,.doc,.docx">
+    <div class="file-preview"></div>`;
   document.getElementById('artigosList').appendChild(createItem(html));
 }
 
@@ -475,7 +481,10 @@ function addEvento() {
           <option>Organização</option>
         </select>
       </div>
-    </div>`;
+    </div>
+    <label>Anexar foto ou documento (opcional)</label>
+    <input type="file" class="evt-file" accept="image/*,.pdf,.doc,.docx">
+    <div class="file-preview"></div>`;
   document.getElementById('eventosList').appendChild(createItem(html));
 }
 
@@ -491,7 +500,10 @@ function addBanca() {
       <div><label>Discente</label><input type="text" class="ban-discente"></div>
     </div>
     <label>Curso / Instituição</label>
-    <input type="text" class="ban-curso" placeholder="Ex: Mestrado PPGDR - FACCAT">`;
+    <input type="text" class="ban-curso" placeholder="Ex: Mestrado PPGDR - FACCAT">
+    <label>Anexar documento ou foto (opcional)</label>
+    <input type="file" class="ban-file" accept="image/*,.pdf,.doc,.docx">
+    <div class="file-preview"></div>`;
   document.getElementById('bancasList').appendChild(createItem(html));
 }
 
@@ -523,10 +535,13 @@ function collectData() {
     });
   });
   document.querySelectorAll('#orientandosList .item-card').forEach(el => {
+    const fileInput = el.querySelector('.ori-file');
     data.orientandos.push({
       nome: el.querySelector('.ori-nome').value,
       status: el.querySelector('.ori-status').value,
-      obs: el.querySelector('.ori-obs').value
+      obs: el.querySelector('.ori-obs').value,
+      fileName: fileInput && fileInput.files[0] ? fileInput.files[0].name : null,
+      file: fileInput && fileInput.files[0] ? fileInput.files[0] : null
     });
   });
   document.querySelectorAll('#reunioesList .item-card').forEach(el => {
@@ -537,23 +552,32 @@ function collectData() {
     });
   });
   document.querySelectorAll('#artigosList .item-card').forEach(el => {
+    const fileInput = el.querySelector('.art-file');
     data.artigos.push({
       titulo: el.querySelector('.art-titulo').value,
       status: el.querySelector('.art-status').value,
-      periodico: el.querySelector('.art-periodico').value
+      periodico: el.querySelector('.art-periodico').value,
+      fileName: fileInput && fileInput.files[0] ? fileInput.files[0].name : null,
+      file: fileInput && fileInput.files[0] ? fileInput.files[0] : null
     });
   });
   document.querySelectorAll('#eventosList .item-card').forEach(el => {
+    const fileInput = el.querySelector('.evt-file');
     data.eventos.push({
       nome: el.querySelector('.evt-nome').value,
-      tipo: el.querySelector('.evt-tipo').value
+      tipo: el.querySelector('.evt-tipo').value,
+      fileName: fileInput && fileInput.files[0] ? fileInput.files[0].name : null,
+      file: fileInput && fileInput.files[0] ? fileInput.files[0] : null
     });
   });
   document.querySelectorAll('#bancasList .item-card').forEach(el => {
+    const fileInput = el.querySelector('.ban-file');
     data.bancas.push({
       tipo: el.querySelector('.ban-tipo').value,
       discente: el.querySelector('.ban-discente').value,
-      curso: el.querySelector('.ban-curso').value
+      curso: el.querySelector('.ban-curso').value,
+      fileName: fileInput && fileInput.files[0] ? fileInput.files[0].name : null,
+      file: fileInput && fileInput.files[0] ? fileInput.files[0] : null
     });
   });
 
@@ -668,6 +692,24 @@ async function gerarPDF() {
       styles: { fontSize: 9 }
     });
     y = doc.lastAutoTable.finalY + 8;
+    // Anexos de orientandos
+    for (const ori of d.orientandos) {
+      if (ori.fileName) {
+        addParagraph(`Anexo: ${ori.fileName}`);
+        if (ori.file && ori.file.type.startsWith('image/')) {
+          try {
+            const reader = new FileReader();
+            const dataUrl = await new Promise((resolve) => {
+              reader.onload = () => resolve(reader.result);
+              reader.readAsDataURL(ori.file);
+            });
+            if (y > 240) { doc.addPage(); y = 20; }
+            doc.addImage(dataUrl, 'JPEG', margin, y, 60, 40);
+            y += 45;
+          } catch(e) { addParagraph('(Imagem não pôde ser incluída)'); }
+        }
+      }
+    }
   } else addParagraph('Nenhum orientando registrado.');
 
   // 3. Produção
@@ -705,6 +747,23 @@ async function gerarPDF() {
       styles: { fontSize: 9 }
     });
     y = doc.lastAutoTable.finalY + 6;
+    for (const art of d.artigos) {
+      if (art.fileName) {
+        addParagraph(`Anexo do artigo: ${art.fileName}`);
+        if (art.file && art.file.type.startsWith('image/')) {
+          try {
+            const reader = new FileReader();
+            const dataUrl = await new Promise((resolve) => {
+              reader.onload = () => resolve(reader.result);
+              reader.readAsDataURL(art.file);
+            });
+            if (y > 240) { doc.addPage(); y = 20; }
+            doc.addImage(dataUrl, 'JPEG', margin, y, 60, 40);
+            y += 45;
+          } catch(e) {}
+        }
+      }
+    }
   }
   addParagraph('Pesquisa em andamento: ' + (d.pesquisa || 'Não informado.'));
 
@@ -760,7 +819,13 @@ async function gerarPDF() {
   // Abrir e-mail de forma mais confiável (evita bloqueio de popup)
   const emailCoordenacao = "mestradodr@faccat.br";
   const assunto = `Relatório Mensal PPGDR - ${d.nome} - ${d.mes}/${d.ano}`;
-  const corpoCurto = `Olá Coordenação do PPGDR,\n\nSegue em anexo o relatório mensal de atividades docentes.\n\nDocente: ${d.nome}\nPeríodo: ${d.mes} / ${d.ano}\nLinha de Pesquisa: ${d.linha || '-'}\n\nO PDF completo foi baixado automaticamente.\n\nAtenciosamente,\n${d.nome}`;
+  const anexos = [];
+  d.orientandos.forEach(o => { if (o.fileName) anexos.push(`Orientação: ${o.fileName}`); });
+  d.artigos.forEach(a => { if (a.fileName) anexos.push(`Artigo: ${a.fileName}`); });
+  d.eventos.forEach(e => { if (e.fileName) anexos.push(`Evento: ${e.fileName}`); });
+  d.bancas.forEach(b => { if (b.fileName) anexos.push(`Banca: ${b.fileName}`); });
+  const anexosTxt = anexos.length ? '\nAnexos mencionados no relatório: ' + anexos.join(', ') : '';
+  const corpoCurto = `Olá Coordenação do PPGDR,\n\nSegue o relatório mensal de atividades docentes.\n\nDocente: ${d.nome}\nPeríodo: ${d.mes} / ${d.ano}\nLinha de Pesquisa: ${d.linha || '-'}${anexosTxt}\n\nO PDF completo (com imagens embutidas quando possível) foi baixado automaticamente. Anexe-o a este e-mail.\n\nAtenciosamente,\n${d.nome}`;
 
   const mailto = `mailto:${emailCoordenacao}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpoCurto)}`;
 
