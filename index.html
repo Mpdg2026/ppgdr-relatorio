@@ -822,29 +822,54 @@ async function gerarPDF() {
   const filename = `Relatorio_PPGDR_${d.nome.replace(/\s+/g,'_')}_${d.mes}_${d.ano}.pdf`;
   doc.save(filename);
 
-  // Abrir e-mail de forma mais confiável (evita bloqueio de popup)
-  const emailCoordenacao = "mestradodr@faccat.br";
-  const assunto = `Relatório Mensal PPGDR - ${d.nome} - ${d.periodo || d.mes + '/' + d.ano}`;
+  // Envio para Google Apps Script (salva no Drive + notifica Coordenação)
+  // SUBSTITUA pela URL da sua Web App do Google Apps Script
+  const GOOGLE_SCRIPT_URL = "https://script.google.com/a/macros/faccat.br/s/AKfycbx8Cb5DFwILLm1XX8nt7hd7lc2wenxeRiZGG9ZcXyX3o16c56528wmGotoeUFvgIKjeOg/exec";
+
+  // Preparar anexos em base64
   const anexos = [];
-  d.orientandos.forEach(o => { if (o.fileName) anexos.push(`Orientação: ${o.fileName}`); });
-  d.artigos.forEach(a => { if (a.fileName) anexos.push(`Artigo: ${a.fileName}`); });
-  d.eventos.forEach(e => { if (e.fileName) anexos.push(`Evento: ${e.fileName}`); });
-  d.bancas.forEach(b => { if (b.fileName) anexos.push(`Banca: ${b.fileName}`); });
-  const anexosTxt = anexos.length ? '\nAnexos mencionados no relatório: ' + anexos.join(', ') : '';
-  const corpoCurto = `Olá Coordenação do PPGDR,\n\nSegue o relatório mensal de atividades docentes.\n\nDocente: ${d.nome}\nPeríodo: ${d.mes} / ${d.ano}\nLinha de Pesquisa: ${d.linha || '-'}${anexosTxt}\n\nO PDF completo (com imagens embutidas quando possível) foi baixado automaticamente. Anexe-o a este e-mail.\n\nAtenciosamente,\n${d.nome}`;
+  const filesToProcess = [
+    ...d.orientandos.map(o => o.file).filter(Boolean),
+    ...d.artigos.map(a => a.file).filter(Boolean),
+    ...d.eventos.map(e => e.file).filter(Boolean),
+    ...d.bancas.map(b => b.file).filter(Boolean)
+  ];
 
-  const mailto = `mailto:${emailCoordenacao}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpoCurto)}`;
+  for (const file of filesToProcess) {
+    const base64 = await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.readAsDataURL(file);
+    });
+    anexos.push({
+      nome: file.name,
+      mime: file.type,
+      base64: base64
+    });
+  }
 
-  // Método mais confiável para abrir mailto
-  const link = document.createElement('a');
-  link.href = mailto;
-  link.target = '_blank';
-  link.style.display = 'none';
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  const pdfBase64 = doc.output('datauristring');
 
-  alert('PDF baixado com sucesso!\n\nO e-mail para a Coordenação foi aberto. Anexe o PDF baixado e clique em Enviar.');
+  const payload = {
+    docente: d.nome,
+    periodo: d.periodo || `${d.mes}/${d.ano}`,
+    linha: d.linha || '-',
+    pdfBase64: pdfBase64,
+    anexos: anexos
+  };
+
+  try {
+    const response = await fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors', // necessário para Apps Script
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    alert('PDF baixado com sucesso!\n\nRelatório e anexos enviados para a pasta do Google Drive da Coordenação.');
+  } catch (err) {
+    console.error(err);
+    alert('PDF baixado com sucesso!\nNão foi possível enviar para o Drive. Verifique a URL do Google Apps Script.');
+  }
 }
 
 // Initial call if needed
