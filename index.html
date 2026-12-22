@@ -829,7 +829,7 @@ async function gerarPDF() {
 
   // Envio para Google Apps Script (salva no Drive + notifica Coordenação)
   // SUBSTITUA pela URL da sua Web App do Google Apps Script
-  const GOOGLE_SCRIPT_URL = "https://script.google.com/a/macros/faccat.br/s/AKfycbx8Cb5DFwILLm1XX8nt7hd7lc2wenxeRiZGG9ZcXyX3o16c56528wmGotoeUFvgIKjeOg/exec";
+  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx8Cb5DFwILLm1XX8nt7hd7lc2wenxeRiZGG9ZcXyX3o16c56528wmGotoeUFvgIKjeOg/exec";
 
   // Preparar anexos em base64
   const anexos = [];
@@ -864,16 +864,17 @@ async function gerarPDF() {
   };
 
   try {
-    const response = await fetch(GOOGLE_SCRIPT_URL, {
+    // Usando text/plain para melhor compatibilidade com Apps Script
+    await fetch(GOOGLE_SCRIPT_URL, {
       method: 'POST',
-      mode: 'no-cors', // necessário para Apps Script
-      headers: { 'Content-Type': 'application/json' },
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     });
-    alert('PDF baixado com sucesso!\n\nRelatório e anexos enviados para a pasta do Google Drive da Coordenação.');
+    alert('PDF baixado com sucesso!\n\nOs dados foram enviados para o Google Drive.\nVerifique a pasta "Relatorios_PPGDR_FACCAT" no Drive.');
   } catch (err) {
     console.error(err);
-    alert('PDF baixado com sucesso!\nNão foi possível enviar para o Drive. Verifique a URL do Google Apps Script.');
+    alert('PDF baixado.\nHouve um problema ao enviar para o Drive. Tente novamente ou verifique as permissões do Apps Script.');
   }
 }
 
