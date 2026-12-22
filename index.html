@@ -853,14 +853,12 @@ async function gerarPDF() {
     });
   }
 
-  const pdfBase64 = doc.output('datauristring');
-
+  // Versão de teste: envia apenas dados básicos (sem arquivos grandes)
   const payload = {
     docente: d.nome,
     periodo: d.periodo || `${d.mes}/${d.ano}`,
     linha: d.linha || '-',
-    pdfBase64: pdfBase64,
-    anexos: anexos
+    teste: true
   };
 
   try {
